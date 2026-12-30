@@ -2,8 +2,8 @@ require('dotenv').config();
 const express = require('express');
 const pool = require('./db');
 const crypto = require('crypto');
-const rateLimit = require('express-rate-limit');
-const { create } = require('domain');
+const { rateLimit } = require('express-rate-limit');
+const path = require('path');
 
 const createLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
@@ -13,6 +13,7 @@ const createLimiter = rateLimit({
 
 const app = express();
 app.use(express.json());
+app.use(express.static(path.join(__dirname, '..', 'public')));
 
 app.get('/health', async (req, res) => {
     try {

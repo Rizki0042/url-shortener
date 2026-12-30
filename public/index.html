@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>URL Shortener</title>
+  <style>
+    body { font-family: sans-serif; max-width: 480px; margin: 60px auto; padding: 0 16px; }
+    input, button { width: 100%; box-sizing: border-box; padding: 10px; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <h1>URL Shortener</h1>
+  <form id="form">
+    <input id="url" type="url" placeholder="https://contoh.com/link-panjang" required>
+    <button>Pendekin</button>
+  </form>
+  <p id="hasil"></p>
+
+  <script>
+    const form = document.getElementById('form');
+    const input = document.getElementById('url');
+    const hasil = document.getElementById('hasil');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault(); // biar halaman nggak reload
+      hasil.textContent = 'Loading...';
+
+      try {
+        const res = await fetch('/links', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: input.value }),
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          hasil.textContent = data.error;
+          return;
+        }
+
+        const link = document.createElement('a');
+        link.href = `${location.origin}/${data.code}`;
+        link.textContent = link.href;
+        link.target = '_blank';
+        hasil.replaceChildren(link);
+      } catch {
+        hasil.textContent = 'Gagal menghubungi server';
+      }
+    });
+  </script>
+</body>
+</html>
